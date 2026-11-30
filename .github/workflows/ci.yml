@@ -26,7 +26,7 @@ jobs:
     defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0  # this action publishes no major-version tag
       - run: uv sync --frozen
       - run: uv run ruff check
       - run: uv run pytest -q
@@ -39,7 +39,7 @@ jobs:
     defaults: { run: { working-directory: data-science } }
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0  # this action publishes no major-version tag
       - run: uv sync --frozen
       - run: uv run ruff check
       - run: uv run pytest -q
@@ -57,7 +57,7 @@ jobs:
       JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0  # this action publishes no major-version tag
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
       - run: npm ci
@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.0  # this action publishes no major-version tag
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: ops/audit_deps.sh
