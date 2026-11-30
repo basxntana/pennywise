@@ -13,7 +13,15 @@ from decimal import Decimal
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Account, Category, SavingsGoal, Transaction, Workspace, WorkspaceMember
+from app.models import (
+    Account,
+    Budget,
+    Category,
+    SavingsGoal,
+    Transaction,
+    Workspace,
+    WorkspaceMember,
+)
 
 DEFAULT_CATEGORIES = {
     "expense": [
@@ -165,3 +173,31 @@ def account_belongs(db: Session, workspace_id: uuid.UUID, account_id) -> bool:
             select(Account.id).where(Account.id == account_id, Account.workspace_id == workspace_id)
         )
     )
+
+
+def budget_usage(db: Session, workspace_id: uuid.UUID, start: date, end: date) -> list[dict]:
+    """Utilization of each budget for the month starting at `start`."""
+    t = Transaction
+    spent_by_cat = dict(
+        db.execute(
+            select(t.category_id, func.sum(t.amount))
+            .where(t.workspace_id == workspace_id, t.transaction_type == "expense",
+                   t.transaction_date.between(start, end))
+            .group_by(t.category_id)
+        ).all()
+    )
+    overall_spent = sum(spent_by_cat.values(), Decimal(0))
+    items = []
+    for b in db.scalars(
+        select(Budget).where(Budget.workspace_id == workspace_id, Budget.period_start == start)
+    ):
+        used = spent_by_cat.get(b.category_id, Decimal(0)) if b.category_id else overall_spent
+        util = ratio(used, b.amount)  # None when the budget is zero
+        status = ("exceeded" if used > b.amount else
+                  "approaching" if util is not None and util >= b.alert_threshold_pct else "safe")
+        items.append({
+            "budget_id": b.id, "category_id": b.category_id, "amount": b.amount, "used": used,
+            "remaining": b.amount - used, "utilization_pct": util,
+            "alert_threshold_pct": b.alert_threshold_pct, "status": status,
+        })
+    return items

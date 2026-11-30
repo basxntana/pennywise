@@ -3,6 +3,7 @@ import type { Behavior, BudgetUse, Category, CategoryShare, Goal, Summary, Trend
 import { CategoryBars, TrendChart } from '../charts'
 import { useApp, useFetch } from '../state'
 import { Empty, Loadable, MetricCard, Panel, PixelProgressBar } from '../ui'
+import { InsightCards } from './InsightCards'
 import { monthRange } from './util'
 
 export default function Dashboard() {
@@ -45,6 +46,10 @@ export default function Dashboard() {
         )}
         {s && s.transaction_count === 0 && <Empty art="scroll"><Link to="/transactions">{t('dash.empty')}</Link></Empty>}
       </Loadable>
+
+      <Panel title={t('insight.title')} action={<Link to="/insights">{t('nav.insights')} →</Link>}>
+        <InsightCards limit={2} compact />
+      </Panel>
 
       <Panel title={t('dash.trend')} sub={`${trendFrom} – ${to} · ${workspace!.currency_code}`}>
         <Loadable loading={trend.loading} error={trend.error} onRetry={trend.reload}>

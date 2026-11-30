@@ -130,3 +130,70 @@ def test_segment_features_refuse_gaps_and_find_scenarios():
     assert adjusted_rand_score(truth, fit["labels"]) > 0.8
     assert fit["stability_ari"]["mean"] > 0.8
     assert len(seg.describe_segments(X, fit)) == 3
+
+
+def _metrics(**kw):
+    from decimal import Decimal as D
+    base = {"month": "2026-11", "days_elapsed": 30, "days_in_month": 30,
+            "income": D(10_000_000), "expense": D(6_000_000),
+            "prev_income": D(10_000_000), "prev_expense": D(5_000_000),
+            "categories": [], "avg_net_3m": None}
+    return {**base, **kw}
+
+
+def test_insights_category_change_needs_size_and_materiality():
+    from decimal import Decimal as D
+
+    from pennywise_ml.recommendation import generate_recommendations
+    cats = [
+        {"id": "food", "name": None, "system_key": "food", "current": D(2_400_000), "previous": D(2_000_000)},  # +20%, 400k
+        {"id": "fun", "name": None, "system_key": "entertainment", "current": D(150_000), "previous": D(50_000)},  # +200% but tiny
+        {"id": "shop", "name": None, "system_key": "shopping", "current": D(500_000), "previous": D(1_000_000)},  # -50%, 500k
+    ]
+    out = generate_recommendations(_metrics(categories=cats), [], [])
+    changes = [(i["params"]["category"]["id"], i["params"]["change_pct"]) for i in out if i["rule"] == "category_change"]
+    assert changes == [("shop", D("-50.0")), ("food", D("20.0"))]  # biggest absolute change first
+    assert out[0]["key"] == "category_change:2026-11:shop" and out[0]["severity"] == "info"
+    empty = generate_recommendations(_metrics(categories=[{**c, "current": D(0)} for c in cats],
+                                              expense=D(0)), [], [])
+    assert not [i for i in empty if i["rule"] == "category_change"]  # not "-100%" everywhere
+
+
+def test_insights_budget_pace_negative_net_and_goal_gap():
+    from decimal import Decimal as D
+
+    from pennywise_ml.recommendation import generate_recommendations
+    m = _metrics(days_elapsed=10, income=D(1_000_000), expense=D(1_500_000), avg_net_3m=D(500_000))
+    budgets = [
+        {"budget_id": "b1", "category_id": "food", "amount": D(900_000), "used": D(400_000)},  # pace 1.2M
+        {"budget_id": "b2", "category_id": "fun", "amount": D(100_000), "used": D(150_000)},   # exceeded
+        {"budget_id": "b3", "category_id": "x", "amount": D(0), "used": D(5)},                 # undefined: skip
+    ]
+    goals = [{"id": "g1", "name": "Laptop", "required_monthly_contribution": D(800_000)},
+             {"id": "g2", "name": "Trip", "required_monthly_contribution": D(200_000)}]
+    out = generate_recommendations(m, goals, budgets)
+    rules = {(i["rule"], i["key"].split(":")[-1]) for i in out}
+    assert ("budget_pace", "b1") in rules and ("budget_exceeded", "b2") in rules
+    assert ("negative_net", "all") in rules and ("goal_gap", "g1") in rules
+    assert ("goal_gap", "g2") not in rules and not any(k == "b3" for _, k in rules)
+    pace = next(i for i in out if i["rule"] == "budget_pace")
+    assert pace["params"]["projected"] == D(1_200_000) and pace["partial_month"] is True
+    assert [i["severity"] for i in out] == sorted(i["severity"] for i in out)  # attention first
+
+    early = generate_recommendations(_metrics(days_elapsed=3), [], budgets[:1])
+    assert not [i for i in early if i["rule"] == "budget_pace"]  # too early to project
+    assert not [i for i in generate_recommendations(_metrics(), goals, []) if i["rule"] == "goal_gap"]
+
+
+def test_insights_budget_suggestion_and_rounding():
+    from decimal import Decimal as D
+
+    from pennywise_ml.recommendation import generate_recommendations, round_up_2sig
+    assert round_up_2sig(D(1_234_567)) == D(1_300_000) and round_up_2sig(D(48_200)) == D(49_000)
+    cats = [{"id": "food", "system_key": "food", "current": D(0), "previous": D(0), "avg_3m": D(1_234_567)},
+            {"id": "rent", "system_key": "housing", "current": D(0), "previous": D(0), "avg_3m": D(3_000_000)}]
+    [s] = [i for i in generate_recommendations(_metrics(categories=cats), [],
+           [{"budget_id": "b", "category_id": "rent", "amount": D(1), "used": D(0)}]) if i["rule"] == "suggest_budget"]
+    assert s["params"]["category"]["id"] == "food" and s["params"]["suggested"] == D(1_300_000)
+    overall = [{"budget_id": "o", "category_id": None, "amount": D(1), "used": D(0)}]
+    assert not [i for i in generate_recommendations(_metrics(categories=cats), [], overall) if i["rule"] == "suggest_budget"]

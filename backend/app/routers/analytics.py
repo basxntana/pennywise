@@ -12,9 +12,9 @@ from sqlalchemy import Date, Integer, cast, func, select
 
 from app.deps import Viewer
 from app.errors import AppError
-from app.models import Budget, Category, SavingsGoal, Transaction
+from app.models import Category, SavingsGoal, Transaction
 from app.routers.planning import month_bounds
-from app.services import TWO, goal_view, ratio, totals
+from app.services import TWO, budget_usage, goal_view, ratio, totals
 
 
 class DecimalJSON(JSONResponse):
@@ -159,30 +159,8 @@ def categories(
 @router.get("/budgets")
 def budgets(ctx: Viewer, month: str | None = Query(None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")):
     start, end = month_bounds(month or f"{date.today():%Y-%m}")
-    t = Transaction
-    spent_by_cat = dict(
-        ctx.db.execute(
-            select(t.category_id, func.sum(t.amount))
-            .where(t.workspace_id == ctx.workspace.id, t.transaction_type == "expense",
-                   t.transaction_date.between(start, end))
-            .group_by(t.category_id)
-        ).all()
-    )
-    overall_spent = sum(spent_by_cat.values(), Decimal(0))
-    items = []
-    for b in ctx.db.scalars(
-        select(Budget).where(Budget.workspace_id == ctx.workspace.id, Budget.period_start == start)
-    ):
-        used = spent_by_cat.get(b.category_id, Decimal(0)) if b.category_id else overall_spent
-        util = ratio(used, b.amount)  # None when the budget is zero
-        status = ("exceeded" if used > b.amount else
-                  "approaching" if util is not None and util >= b.alert_threshold_pct else "safe")
-        items.append({
-            "budget_id": b.id, "category_id": b.category_id, "amount": b.amount, "used": used,
-            "remaining": b.amount - used, "utilization_pct": util,
-            "alert_threshold_pct": b.alert_threshold_pct, "status": status,
-        })
-    return DecimalJSON({**_meta(ctx, start, end), "items": items})
+    return DecimalJSON({**_meta(ctx, start, end),
+                        "items": budget_usage(ctx.db, ctx.workspace.id, start, end)})
 
 
 @router.get("/savings")

@@ -168,8 +168,15 @@ Implemented (M4): forecasts and scans run synchronously and are stored in `model
 `GET /ml/forecast` returns the latest run (`status: NOT_RUN` before the first one, `stale: true`
 once its target month has passed). `limitations` is a list of codes the client translates:
 `VALIDATED_ON_SYNTHETIC_DATA`, `INTERVAL_APPROXIMATE`, `SHORT_HISTORY`, `NOT_BETTER_THAN_NAIVE`.
-Model choice and evaluation: `data-science/experiments/results/report.md`. Segments are not
-implemented yet.
+Model choice and evaluation: `data-science/experiments/results/report.md`. `/ml/segments` is intentionally not built:
+segmenting needs a population of real users' data, which requires consent (SECURITY.md 7);
+segmentation is a research experiment on synthetic data instead.
+
+Insights (`GET /insights?month=YYYY-MM`) are recomputed from the ledger on every read by the
+rules in `pennywise_ml.recommendation`; each item has a stable `key`
+(`<rule>:<YYYY-MM>:<subject>`), `rule`, `severity`, `kind`, `params` (the evidence) and
+`partial_month`. `POST /insights/{key}/feedback` with `useful | not_useful | dismissed`
+(or `null` to clear); the latter two hide the insight.
 
 ## 9. Export API
 

@@ -171,3 +171,9 @@ export type AnomalyFlag = {
   model_version: string; review_status: 'open' | 'confirmed' | 'dismissed'; created_at: string
 }
 export type AnomalyList = { model_version: string; currency_code: string; items: AnomalyFlag[] }
+export type Insight = {
+  key: string; rule: string; severity: 'attention' | 'info'; kind: 'observation' | 'recommendation'
+  period: string; partial_month: boolean; feedback: 'useful' | null
+  params: Record<string, string | number | null | { id: string; name: string | null; system_key: string | null }>
+}
+export type InsightList = { period: string; currency_code: string; hidden: number; items: Insight[] }

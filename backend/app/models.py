@@ -379,3 +379,23 @@ class AnomalyFlag(Base):
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _created()
+
+
+class InsightFeedback(Base):
+    """A workspace's reaction to one rule-based insight, keyed by the insight's stable key
+    ("<rule>:<YYYY-MM>:<subject>"). Insights themselves are recomputed, never stored."""
+
+    __tablename__ = "insight_feedback"
+    __table_args__ = (
+        _in("feedback", "useful", "not_useful", "dismissed"),
+        UniqueConstraint("workspace_id", "insight_key"),
+    )
+
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    insight_key: Mapped[str] = mapped_column(Text)
+    rule: Mapped[str] = mapped_column(Text)  # kept separately for usefulness-by-rule analysis
+    feedback: Mapped[str] = mapped_column(Text)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = _created()
+    updated_at: Mapped[datetime] = _updated()

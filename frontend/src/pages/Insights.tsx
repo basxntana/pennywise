@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ApiError, post, type AnomalyList, type Forecast } from '../api'
 import { useApp, useFetch } from '../state'
 import { Empty, Loadable, MetricCard, Panel } from '../ui'
+import { InsightCards } from './InsightCards'
 
 export default function Insights() {
   const { t } = useApp()
@@ -15,6 +16,9 @@ export default function Insights() {
           <span className="muted small">{t('ins.note')}</span>
         </div>
       </div>
+      <Panel title={t('insight.title')} sub={t('insight.sub')}>
+        <InsightCards />
+      </Panel>
       <ForecastPanel />
       <AnomalyPanel />
     </div>
