@@ -7,6 +7,7 @@ The backend imports this package directly; notebooks and experiments only call i
 uv sync
 uv run pytest                                  # unit tests
 uv run python experiments/run_experiments.py   # regenerates experiments/results/report.md
+uv run python research/run_research.py         # regenerates research/results/report.md
 uv run python -m ipykernel install --sys-prefix --name pennywise-ml  # once, for notebooks
 ```
 

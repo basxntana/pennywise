@@ -119,12 +119,12 @@
 - [x] Implement explainable rule-based insights.
 - [x] Implement budget and savings recommendations.
 - [x] Add user feedback for insight usefulness.
-- [ ] Define behavioral research questions and hypotheses.
-- [ ] Analyze spending timing and frequency. (exploratory pass in the EDA notebook)
-- [ ] Analyze income regularity and saving patterns. (exploratory pass in the EDA notebook)
-- [ ] Compare individual and household aggregates carefully.
-- [ ] Document confounders and limitations. (partly: notebook and experiment report)
-- [ ] Produce model comparison and research report. (model comparison done; research report pending)
+- [x] Define behavioral research questions and hypotheses. (synthetic data: data-science/research/results/report.md)
+- [x] Analyze spending timing and frequency. (synthetic data: data-science/research/results/report.md)
+- [x] Analyze income regularity and saving patterns. (synthetic data: data-science/research/results/report.md)
+- [x] Compare individual and household aggregates carefully. (synthetic data: data-science/research/results/report.md)
+- [x] Document confounders and limitations. (synthetic data: data-science/research/results/report.md)
+- [x] Produce model comparison and research report. (synthetic data: data-science/research/results/report.md)
 - [x] Avoid causal claims without an appropriate study design. (applied in notebook and report wording)
 
 ## 11. Security, Quality, and Deployment — Weeks 14–16
