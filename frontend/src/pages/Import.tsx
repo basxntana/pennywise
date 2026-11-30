@@ -123,7 +123,8 @@ function Mapping({ w, job, onDone, onCancel }: { w: string; job: ImportJob; onDo
         </Field>
       </div>
       <Loadable loading={info.loading} error={info.error} onRetry={info.reload}>
-        {info.data && (
+        {/* wait for accounts too: the default-account select reads them only on mount */}
+        {info.data && accounts.data && (
           <>
             <div className="table-wrap" style={{ margin: '12px 0' }}>
               <table>
