@@ -2,8 +2,13 @@
 #   docker build -f backend/Dockerfile .
 FROM python:3.13-slim
 
+# Security updates for the base OS; drop pip (the app uses uv), whose vendored libraries
+# carry their own CVEs.
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip
+
 COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /usr/local/bin/uv
-ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 PYTHONUNBUFFERED=1 \
+ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 UV_NO_CACHE=1 PYTHONUNBUFFERED=1 \
     PATH=/srv/backend/.venv/bin:$PATH
 
 COPY data-science/pyproject.toml data-science/uv.lock data-science/README.md /srv/data-science/

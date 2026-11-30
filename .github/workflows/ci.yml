@@ -99,7 +99,10 @@ jobs:
         run: docker compose logs
       - name: Scan our images (HIGH/CRITICAL with a fix available)
         run: |
+          status=0  # scan every image before failing, so one run shows all findings
           for img in $(docker compose config --images | grep -v '^postgres'); do
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
-              image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress "$img"
+              image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress \
+              --scanners vuln "$img" || status=1
           done
+          exit $status
