@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Postgres service credentials; libpq picks these up for URLs without user/password.
+  PGHOST: localhost
+  PGUSER: runner
+  PGPASSWORD: postgres
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: runner, POSTGRES_PASSWORD: postgres, POSTGRES_DB: pennywise_test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check
+      - run: uv run pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://localhost/pennywise_test
+          JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+
+  data-science:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: data-science } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check
+      - run: uv run pytest -q
+
+  frontend-e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: runner, POSTGRES_PASSWORD: postgres, POSTGRES_DB: pennywise_e2e }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults: { run: { working-directory: frontend } }
+    env:
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npx tsc -b && npx oxlint src && npx vite build
+      - run: (cd ../backend && uv sync --frozen)
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-traces, path: frontend/test-results, retention-days: 7 }
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ops/audit_deps.sh
+
+  docker:
+    # Builds and starts the production compose stack, smoke-tests it through nginx, and
+    # scans both images for known vulnerabilities.
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only-db-password
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Smoke test through nginx
+        run: |
+          curl -fsS --retry 20 --retry-delay 3 --retry-all-errors http://localhost:8080/api/health
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/v1/auth/register \
+            -H 'Content-Type: application/json' -d '{"email":"ci@example.com","password":"ci-pass-123"}')
+          test "$code" = 201
+      - if: failure()
+        run: docker compose logs
+      - name: Scan our images (HIGH/CRITICAL with a fix available)
+        run: |
+          for img in $(docker compose config --images | grep -v '^postgres'); do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest \
+              image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress "$img"
+          done

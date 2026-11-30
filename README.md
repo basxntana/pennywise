@@ -73,7 +73,8 @@ when the backend starts. Terminate TLS in front of port 8080 for any real deploy
 
 Before opening a pull request: `uv run ruff check` and `uv run pytest` in `backend/` and
 `data-science/`, `npx tsc -b && npx oxlint src && npm run e2e` in `frontend/`, and
-`ops/audit_deps.sh`. Never commit `.env`, backups or real transaction data; use the synthetic
+`ops/audit_deps.sh`. CI (`.github/workflows/ci.yml`) runs all of these plus a Docker
+Compose build, smoke test and image scan. Never commit `.env`, backups or real transaction data; use the synthetic
 generator (`scripts.seed_demo`) for demos. Progress is tracked in
 [`Documentation/TASKS.md`](Documentation/TASKS.md).
 

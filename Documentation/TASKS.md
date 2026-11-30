@@ -8,7 +8,7 @@
 
 - [ ] Create GitHub repository and branch protection.
 - [x] Add README, license decision, contribution notes, and `.gitignore`.
-- [ ] Add issue templates and milestone labels.
+- [x] Add issue templates and milestone labels. (templates in .github/; labels created with the repository)
 - [x] Define code formatting, linting, and type-checking.
 - [x] Configure environment variables and `.env.example`.
 - [ ] Add Docker Compose for local frontend, backend, and PostgreSQL. (written; not yet run, Docker not installed)

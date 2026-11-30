@@ -1,0 +1,23 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not paste real transactions, account numbers, passwords or tokens. Use made-up numbers."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "And what you expected instead." }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Transactions, Budgets/goals, Import/export, Dashboard/analytics, Insights/ML, Auth/workspaces, Other]
+  - type: input
+    id: request-id
+    attributes: { label: Request ID, description: "X-Request-ID response header, if available." }
