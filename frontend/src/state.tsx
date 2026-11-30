@@ -58,6 +58,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setOnUnauthenticated(() => setUser(null))
+    // load(true) awaits the cookie refresh before any setState, so nothing is set synchronously.
+    // oxlint-disable-next-line react/set-state-in-effect
     load(true).catch(() => setUser(null)).finally(() => setReady(true))
   }, [load])
 
@@ -122,20 +124,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
 export function useFetch<T>(path: string | null, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState<Error | null>(null)
-  const [loading, setLoading] = useState(false)
   const [tick, setTick] = useState(0)
+  // Loading is derived: the current request key differs from the last one that settled.
+  const key = JSON.stringify([path, tick, ...deps])
+  const [settled, setSettled] = useState<string | null>(null)
   useEffect(() => {
     if (!path) return
     let live = true
-    setLoading(true)
     get<T>(path)
       .then((d) => live && (setData(d), setError(null)))
       .catch((e) => live && setError(e))
-      .finally(() => live && setLoading(false))
+      .finally(() => live && setSettled(key))
     return () => {
       live = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, tick, ...deps])
-  return { data, error, loading, reload: () => setTick((x) => x + 1) }
+  return { data, error, loading: !!path && settled !== key, reload: () => setTick((x) => x + 1) }
 }
