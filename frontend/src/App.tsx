@@ -1,4 +1,5 @@
-import { BrowserRouter, Link, Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { useState } from 'react'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
 import Import from './pages/Import'
@@ -7,17 +8,53 @@ import { Budgets, Goals } from './pages/Planning'
 import Settings from './pages/Settings'
 import Transactions from './pages/Transactions'
 import { AppProvider, useApp, type Lang } from './state'
-import { Field, PixelArt } from './ui'
+import { Field, Modal, PixelArt } from './ui'
 
+// Order follows UI_UX.md section 8; the first MOBILE_PRIMARY items get bottom-nav slots.
 const NAV = [
   { to: '/', key: 'dashboard', icon: '▣' },
   { to: '/transactions', key: 'transactions', icon: '≡' },
-  { to: '/insights', key: 'insights', icon: '✎' },
-  { to: '/import', key: 'import', icon: '⇪' },
   { to: '/budgets', key: 'budgets', icon: '◈' },
   { to: '/goals', key: 'goals', icon: '★' },
+  { to: '/insights', key: 'insights', icon: '✎' },
+  { to: '/import', key: 'import', icon: '⇪' },
   { to: '/settings', key: 'settings', icon: '⚙' },
 ]
+const MOBILE_PRIMARY = 4
+
+/** Bottom navigation: primary destinations plus a clearly labeled "More" sheet. */
+function MobileNav() {
+  const { t, setSession } = useApp()
+  const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+  const rest = NAV.slice(MOBILE_PRIMARY)
+  const inRest = rest.some((n) => n.to === pathname)
+  return (
+    <nav className="bottom-nav" aria-label="Main">
+      {NAV.slice(0, MOBILE_PRIMARY).map((n) => (
+        <NavLink key={n.to} to={n.to} end>
+          <span aria-hidden style={{ fontSize: 18 }}>{n.icon}</span>
+          {t(`nav.${n.key}`)}
+        </NavLink>
+      ))}
+      <button type="button" className={inRest ? 'active' : ''} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <span aria-hidden style={{ fontSize: 18 }}>⋯</span>
+        {t('nav.more')}
+      </button>
+      <Modal open={open} title={t('nav.more')} onClose={() => setOpen(false)}>
+        <div className="form">
+          {rest.map((n) => (
+            <NavLink key={n.to} to={n.to} end className="more-link" onClick={() => setOpen(false)}>
+              <span aria-hidden>{n.icon}</span> {t(`nav.${n.key}`)} <small className="muted" aria-hidden>{t(`nav.${n.key}.game`)}</small>
+            </NavLink>
+          ))}
+          <button type="button" onClick={() => setSession(null)}>{t('auth.logout')}</button>
+          <button type="button" className="ghost" onClick={() => setOpen(false)}>{t('common.cancel')}</button>
+        </div>
+      </Modal>
+    </nav>
+  )
+}
 
 function Shell() {
   const { t, user, lang, setLang, setSession, workspace, workspaces, selectWorkspace, month, setMonth } = useApp()
@@ -75,14 +112,7 @@ function Shell() {
             ) : <Settings />}
           </main>
         </div>
-        <nav className="bottom-nav" aria-label="Main">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end>
-              <span aria-hidden style={{ fontSize: 18 }}>{n.icon}</span>
-              {t(`nav.${n.key}`)}
-            </NavLink>
-          ))}
-        </nav>
+        <MobileNav />
       </div>
     </BrowserRouter>
   )
