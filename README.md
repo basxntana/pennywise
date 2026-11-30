@@ -12,8 +12,7 @@ Specs live in [`Documentation/`](Documentation/).
 | **Data science** (`data-science/`, package `pennywise-ml`) | Synthetic workspaces, data-quality profiling, next-month expense forecast (MA-3, chosen by rolling-origin backtest), per-category robust-z anomaly detection, K-Means segmentation (research only), explainable insight rules, [EDA notebook](data-science/notebooks/01_eda.ipynb), [model comparison report](data-science/experiments/results/report.md) and [behavioral research report](data-science/research/results/report.md) (pre-specified hypotheses with positive/negative controls, confounding check, household aggregation) |
 | **Tests** | 89 backend (incl. workspace isolation for every route, dashboard-vs-SQL reconciliation), 16 data-science, 4 Playwright end-to-end journeys |
 
-Not yet (see `Documentation/TASKS.md` section 11): deployment, HTTPS setup,
-container image scanning, demo screenshots. Operations runbook (backups, restore drill,
+Not yet (see `Documentation/TASKS.md` section 11): deployment, HTTPS setup, demo screenshots. Operations runbook (backups, restore drill,
 dependency audit): [`Documentation/OPERATIONS.md`](Documentation/OPERATIONS.md).
 
 The refresh cookie is `Secure`: browsers accept it on `https://` and on `http://localhost`

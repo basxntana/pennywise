@@ -6,12 +6,12 @@
 
 ## 1. Project Setup and Governance
 
-- [ ] Create GitHub repository and branch protection.
+- [x] Create GitHub repository and branch protection. (main requires all five CI jobs; no force-push or deletion)
 - [x] Add README, license decision, contribution notes, and `.gitignore`.
-- [x] Add issue templates and milestone labels. (templates in .github/; labels created with the repository)
+- [x] Add issue templates and milestone labels. (templates in .github/; labels and milestones M1–M6 on GitHub)
 - [x] Define code formatting, linting, and type-checking.
 - [x] Configure environment variables and `.env.example`.
-- [ ] Add Docker Compose for local frontend, backend, and PostgreSQL. (written; not yet run, Docker not installed)
+- [x] Add Docker Compose for local frontend, backend, and PostgreSQL. (built and smoke-tested in CI)
 - [x] Establish database migration workflow.
 
 ## 2. Product and UX Foundation — Weeks 1–2
@@ -133,11 +133,11 @@
 - [x] Review role permissions and invitation flows.
 - [x] Review upload and export security.
 - [x] Add rate limits and secure headers.
-- [ ] Add dependency and container vulnerability checks. (dependencies done: ops/audit_deps.sh; container images pending)
+- [x] Add dependency and container vulnerability checks. (ops/audit_deps.sh and Trivy, both in CI)
 - [ ] Configure production secrets securely.
 - [x] Configure database backup and test restore.
 - [x] Add end-to-end tests for key user journeys.
-- [ ] Add Docker production configuration. (written; not yet run)
+- [x] Add Docker production configuration. (built, smoke-tested and scanned in CI)
 - [ ] Deploy frontend and backend.
 - [ ] Configure HTTPS and allowed origins.
 - [ ] Write deployment and operations documentation. (operations done: OPERATIONS.md; deployment pending)

@@ -36,8 +36,8 @@ ops/audit_deps.sh
 ```
 
 Runs `pip-audit` on the locked backend and data-science dependencies and `npm audit` on the
-frontend; exits non-zero on any finding. Run before every release. Container images are not
-scanned yet; with Docker available, add `trivy image` for both images.
+frontend; exits non-zero on any finding. Run before every release. CI runs it on every push,
+and also scans both Docker images with Trivy (HIGH/CRITICAL with a fix available).
 
 ## 4. Release checklist
 
