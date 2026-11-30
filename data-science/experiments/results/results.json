@@ -121,5 +121,88 @@
       "recall": 0.02638888888888889,
       "average_precision": 0.042373837119194256
     }
+  },
+  "segmentation": {
+    "workspaces": 60,
+    "window_months": 6,
+    "features": {
+      "log_monthly_expense": "log of mean monthly expense",
+      "savings_rate": "(income - expense) / income over the window",
+      "weekend_expense_share": "share of expense on Saturday/Sunday",
+      "discretionary_share": "share of expense in entertainment + shopping",
+      "housing_share": "share of expense in housing",
+      "expense_tx_per_month": "expense transactions per month",
+      "income_cv": "coefficient of variation of monthly income",
+      "expense_cv": "coefficient of variation of monthly expense"
+    },
+    "k": 3,
+    "silhouette": {
+      "2": 0.2637414530302705,
+      "3": 0.30065433288395865,
+      "4": 0.27814064954477835,
+      "5": 0.26275492406119294,
+      "6": 0.26529763322536093
+    },
+    "stability_ari": {
+      "mean": 0.9414156860089509,
+      "min": 0.4040375952394194,
+      "rounds": 30
+    },
+    "ari_vs_true_scenario": 0.8979261108556161,
+    "segments": [
+      {
+        "description": "lower log monthly expense, lower discretionary share",
+        "workspaces": 19,
+        "log_monthly_expense": 15.094,
+        "savings_rate": -0.013,
+        "weekend_expense_share": 0.273,
+        "discretionary_share": 0.107,
+        "housing_share": 0.249,
+        "expense_tx_per_month": 82.526,
+        "income_cv": 0.073,
+        "expense_cv": 0.226
+      },
+      {
+        "description": "higher housing share, lower income cv",
+        "workspaces": 22,
+        "log_monthly_expense": 16.034,
+        "savings_rate": 0.11,
+        "weekend_expense_share": 0.268,
+        "discretionary_share": 0.193,
+        "housing_share": 0.286,
+        "expense_tx_per_month": 70.03,
+        "income_cv": 0.028,
+        "expense_cv": 0.215
+      },
+      {
+        "description": "higher income cv, higher discretionary share",
+        "workspaces": 19,
+        "log_monthly_expense": 16.099,
+        "savings_rate": -0.031,
+        "weekend_expense_share": 0.285,
+        "discretionary_share": 0.239,
+        "housing_share": 0.234,
+        "expense_tx_per_month": 67.035,
+        "income_cv": 0.454,
+        "expense_cv": 0.217
+      }
+    ],
+    "crosstab": {
+      "freelancer": {
+        "0": 0,
+        "1": 1,
+        "2": 19
+      },
+      "salaried": {
+        "0": 0,
+        "1": 20,
+        "2": 0
+      },
+      "student": {
+        "0": 19,
+        "1": 1,
+        "2": 0
+      }
+    }
   }
 }

@@ -7,6 +7,7 @@ The backend imports this package directly; notebooks and experiments only call i
 uv sync
 uv run pytest                                  # unit tests
 uv run python experiments/run_experiments.py   # regenerates experiments/results/report.md
+uv run python -m ipykernel install --sys-prefix --name pennywise-ml  # once, for notebooks
 ```
 
 | Module | What it does |
@@ -15,6 +16,10 @@ uv run python experiments/run_experiments.py   # regenerates experiments/results
 | `features.py` | Monthly expense series as of a cutoff (missing months stay NaN), lag features |
 | `forecasting.py` | Baselines, rolling-origin backtest, served next-month forecast (MA-3) |
 | `anomaly.py` | Robust z-score per category (served) and an Isolation Forest experiment |
+| `profiling.py` | Data-quality counts: missing, duplicates, outliers, category/type consistency |
+| `segmentation.py` | K-Means spending segments with silhouette and bootstrap stability (research only) |
+
+Notebooks: [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb) — EDA of the synthetic population.
 
 Current results and why each served model was chosen: [`experiments/results/report.md`](experiments/results/report.md).
 

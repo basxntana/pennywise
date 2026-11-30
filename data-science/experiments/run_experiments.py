@@ -14,9 +14,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
-from sklearn.metrics import average_precision_score
+from sklearn.metrics import adjusted_rand_score, average_precision_score
 
-from pennywise_ml import anomaly, forecasting
+from pennywise_ml import anomaly, forecasting, segmentation
 from pennywise_ml.features import lag_features, monthly_expense
 from pennywise_ml.synthetic import SCENARIOS, generate_population
 
@@ -130,6 +130,23 @@ def anomaly_experiment(pop: pd.DataFrame) -> dict:
     return {"robust_z": summarize(rz_all), "isolation_forest_equal_budget": summarize(if_all)}
 
 
+def segmentation_experiment(pop: pd.DataFrame) -> dict:
+    as_of = date(2024 + CONFIG["months"] // 12, CONFIG["months"] % 12 + 1, 1)
+    X = segmentation.feature_table(pop, as_of)
+    fit = segmentation.fit_segments(X)
+    desc = segmentation.describe_segments(X, fit)
+    truth = [ws_scenario(int(ws[2:])) for ws in X.index]
+    crosstab = pd.crosstab(pd.Series(fit["labels"], name="segment"), pd.Series(truth, name="scenario"))
+    return {
+        "workspaces": len(X), "window_months": segmentation.SEGMENT_MONTHS,
+        "features": segmentation.FEATURES, "k": fit["k"], "silhouette": fit["silhouette"],
+        "stability_ari": fit["stability_ari"],
+        "ari_vs_true_scenario": float(adjusted_rand_score(truth, fit["labels"])),
+        "segments": desc.round(3).to_dict(orient="records"),
+        "crosstab": crosstab.to_dict(),
+    }
+
+
 def fmt(v, pct=False):
     if v is None:
         return "—"
@@ -183,14 +200,37 @@ def report(res: dict) -> str:
                    "rent, so it is not globally isolated. Served: **robust_z**.")]
     lines += ["", (f"Rows scored: {a['robust_z']['rows']}, labeled anomalies: "
                    f"{a['robust_z']['labeled_anomalies']}."), ""]
+    s = res["segmentation"]
+    sil = ", ".join(f"k={k}: {v:.3f}" for k, v in s["silhouette"].items())
+    lines += ["## 3. Spending segments (research only, not served)", "",
+              (f"K-Means on {len(s['features'])} standardized, mostly scale-free features of the "
+               f"last {s['window_months']} complete months, {s['workspaces']} workspaces. "
+               f"k chosen by silhouette ({sil}) → **k = {s['k']}**."), "",
+              (f"Stability (refit on 30 random 80% subsamples, adjusted Rand index vs the full "
+               f"fit): mean {s['stability_ari']['mean']:.3f}, min {s['stability_ari']['min']:.3f}. "
+               f"Agreement with the true synthetic scenario: ARI {s['ari_vs_true_scenario']:.3f}."),
+              "", ("| Segment (descriptive) | Workspaces | Savings rate | Income CV | "
+                   "Discretionary share | Expense tx / month |"), "|---|---:|---:|---:|---:|---:|"]
+    for g in s["segments"]:
+        lines.append(f"| {g['description']} | {g['workspaces']} | {g['savings_rate']:.1%} | "
+                     f"{g['income_cv']:.2f} | {g['discretionary_share']:.1%} | "
+                     f"{g['expense_tx_per_month']:.0f} |")
+    lines += ["", "Feature definitions:", ""]
+    lines += [f"- `{k}`: {v}" for k, v in s["features"].items()]
+    lines += ["", ("Names are interpretations of each centroid's two most distinctive features. "
+                   "Recovering the generating scenarios on synthetic data shows the pipeline "
+                   "works; it says nothing about how real users would cluster. Serving segments "
+                   "would require training on real users' data, which needs consent "
+                   "(SECURITY.md section 7), so `/ml/segments` is intentionally not built."), ""]
     return "\n".join(lines)
 
 
 def main():
     pop = generate_population(CONFIG["workspaces"], CONFIG["months"], CONFIG["seed"])
-    res = {"config": CONFIG, "forecast": forecast_experiment(pop), "anomaly": anomaly_experiment(pop)}
+    res = {"config": CONFIG, "forecast": forecast_experiment(pop),
+           "anomaly": anomaly_experiment(pop), "segmentation": segmentation_experiment(pop)}
     OUT.mkdir(exist_ok=True)
-    (OUT / "results.json").write_text(json.dumps(res, indent=2))
+    (OUT / "results.json").write_text(json.dumps(res, indent=2, default=str))
     (OUT / "report.md").write_text(report(res))
     print(report(res))
 

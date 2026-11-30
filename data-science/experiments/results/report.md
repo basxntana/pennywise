@@ -44,3 +44,28 @@ Label: injected synthetic anomalies (amount × 5–12). Scored from month 7 on. 
 Isolation Forest on raw features (log amount, category code, weekday, day) misses category-relative spikes: a 10× food purchase is still smaller than rent, so it is not globally isolated. Served: **robust_z**.
 
 Rows scored: 76016, labeled anomalies: 720.
+
+## 3. Spending segments (research only, not served)
+
+K-Means on 8 standardized, mostly scale-free features of the last 6 complete months, 60 workspaces. k chosen by silhouette (k=2: 0.264, k=3: 0.301, k=4: 0.278, k=5: 0.263, k=6: 0.265) → **k = 3**.
+
+Stability (refit on 30 random 80% subsamples, adjusted Rand index vs the full fit): mean 0.941, min 0.404. Agreement with the true synthetic scenario: ARI 0.898.
+
+| Segment (descriptive) | Workspaces | Savings rate | Income CV | Discretionary share | Expense tx / month |
+|---|---:|---:|---:|---:|---:|
+| lower log monthly expense, lower discretionary share | 19 | -1.3% | 0.07 | 10.7% | 83 |
+| higher housing share, lower income cv | 22 | 11.0% | 0.03 | 19.3% | 70 |
+| higher income cv, higher discretionary share | 19 | -3.1% | 0.45 | 23.9% | 67 |
+
+Feature definitions:
+
+- `log_monthly_expense`: log of mean monthly expense
+- `savings_rate`: (income - expense) / income over the window
+- `weekend_expense_share`: share of expense on Saturday/Sunday
+- `discretionary_share`: share of expense in entertainment + shopping
+- `housing_share`: share of expense in housing
+- `expense_tx_per_month`: expense transactions per month
+- `income_cv`: coefficient of variation of monthly income
+- `expense_cv`: coefficient of variation of monthly expense
+
+Names are interpretations of each centroid's two most distinctive features. Recovering the generating scenarios on synthetic data shows the pipeline works; it says nothing about how real users would cluster. Serving segments would require training on real users' data, which needs consent (SECURITY.md section 7), so `/ml/segments` is intentionally not built.

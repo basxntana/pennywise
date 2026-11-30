@@ -91,3 +91,42 @@ def test_robust_z_flags_spike_without_look_ahead():
     # Adding a later transaction must not change an earlier score.
     later = anomaly.robust_z_scores(tx(rows + [(date(2026, 2, 1), "expense", 10, "food")]))
     pd.testing.assert_series_equal(scored["score"], later["score"].loc[scored.index])
+
+
+def test_profile_counts_quality_issues_without_changing_data():
+    from pennywise_ml.profiling import category_consistency, profile_transactions
+    df = tx([
+        (date(2026, 1, 1), "expense", 100, "food"),
+        (date(2026, 1, 1), "expense", 100, "food"),      # possible duplicate
+        (date(2026, 1, 2), "expense", 0, None),          # non-positive, uncategorized
+        (date(2026, 1, 3), "income", 50, "refund"),
+        (date(2026, 1, 4), "expense", 20, "refund"),     # same category, two types
+    ])
+    before = df.copy()
+    p = profile_transactions(df)
+    assert p["rows"] == 5 and p["possible_duplicate_rows"] == 1
+    assert p["non_positive_amounts"] == 1 and p["missing_category_share_pct"] == 20.0
+    assert list(category_consistency(df)["category"].unique()) == ["refund"]
+    pd.testing.assert_frame_equal(df, before)
+
+
+def test_segment_features_refuse_gaps_and_find_scenarios():
+    from pennywise_ml import segmentation as seg
+    from pennywise_ml.synthetic import generate_workspace
+    ws = generate_workspace("a", "student", months=8, seed=3)
+    as_of = date(2024, 9, 1)
+    f = seg.workspace_features(ws, as_of)
+    assert set(f) == set(seg.FEATURES) and 0 < f["discretionary_share"] < 1
+    gap = ws[pd.to_datetime(ws["transaction_date"]).dt.month != 5]
+    assert seg.workspace_features(gap, as_of) is None  # missing month -> no vector
+
+    pop = generate_population(n=60, months=12)  # 30 was too few for silhouette to pick k=3
+    X = seg.feature_table(pop, date(2025, 1, 1))
+    # Given the true k, the pipeline must recover the generating scenarios. (Which k the
+    # silhouette picks varies with the sample; the experiment report shows that choice.)
+    fit = seg.fit_segments(X, k_range=[3])
+    truth = [int(w[2:]) % 3 for w in X.index]  # generate_population cycles scenarios
+    from sklearn.metrics import adjusted_rand_score
+    assert adjusted_rand_score(truth, fit["labels"]) > 0.8
+    assert fit["stability_ari"]["mean"] > 0.8
+    assert len(seg.describe_segments(X, fit)) == 3

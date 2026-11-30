@@ -22,7 +22,7 @@ COLUMNS = ["workspace_id", "transaction_date", "transaction_type", "amount", "ca
 class Scenario:
     name: str
     income_category: str
-    monthly_income: float
+    monthly_income: float  # calibrated so typical months save ~5-20% of income
     income_cv: float  # month-to-month variation of income
     income_payments: int  # payments per month (1 = salary, >1 = gigs)
     # category -> (median amount, expected transactions per month)
@@ -31,15 +31,15 @@ class Scenario:
 
 
 SCENARIOS = {
-    "salaried": Scenario("salaried", "salary", 9_000_000, 0.02, 1, {
+    "salaried": Scenario("salaried", "salary", 11_000_000, 0.02, 1, {
         "housing": (2_500_000, 1), "food": (60_000, 30), "transportation": (25_000, 22),
         "utilities": (450_000, 2), "communication": (150_000, 1), "entertainment": (120_000, 4),
         "shopping": (250_000, 3), "health": (150_000, 0.5)}),
-    "freelancer": Scenario("freelancer", "freelance", 8_000_000, 0.45, 3, {
+    "freelancer": Scenario("freelancer", "freelance", 10_000_000, 0.45, 3, {
         "housing": (2_000_000, 1), "food": (55_000, 32), "transportation": (30_000, 15),
         "utilities": (400_000, 2), "communication": (200_000, 1), "entertainment": (150_000, 5),
         "shopping": (300_000, 2), "education": (400_000, 0.3)}),
-    "student": Scenario("student", "allowance", 2_500_000, 0.08, 1, {
+    "student": Scenario("student", "allowance", 3_600_000, 0.08, 1, {
         "housing": (800_000, 1), "food": (25_000, 40), "transportation": (12_000, 25),
         "communication": (60_000, 1), "entertainment": (40_000, 5), "education": (150_000, 1)}),
 }
