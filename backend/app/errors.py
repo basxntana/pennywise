@@ -107,6 +107,14 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "Accounts or categories changed since the preview. Run the preview again.",
         "id": "Akun atau kategori berubah sejak pratinjau. Jalankan pratinjau lagi.",
     },
+    "EXPORT_TOO_LARGE": {
+        "en": "Too many transactions for one export. Choose a shorter date range.",
+        "id": "Terlalu banyak transaksi untuk satu export. Pilih rentang tanggal yang lebih pendek.",
+    },
+    "RATE_LIMITED": {
+        "en": "Too many attempts. Please wait a minute and try again.",
+        "id": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+    },
     "VALIDATION_ERROR": {
         "en": "Some fields are invalid.",
         "id": "Beberapa isian tidak valid.",

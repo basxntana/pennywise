@@ -4,7 +4,9 @@ Every workspace-scoped route depends on `member(min_role)`, which resolves the c
 active membership from the token identity; a client-supplied workspace_id is never trusted.
 """
 
+import time
 import uuid
+from collections import defaultdict, deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated
@@ -14,6 +16,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db import get_db
 from app.errors import AppError
 from app.models import AuditEvent, User, Workspace, WorkspaceMember
@@ -97,3 +100,25 @@ def audit(
             request_id=getattr(request.state, "request_id", None),
         )
     )
+
+
+def rate_limit(limit: int, per_seconds: int):
+    """Sliding-window limit per client IP for one route (SECURITY.md section 3).
+
+    shortcut: in-memory and per-process, keyed on the direct peer IP; move to Redis and read
+    the client IP from a trusted proxy header once there are several workers or a proxy.
+    """
+    hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def check(request: Request) -> None:
+        if not settings.rate_limit_enabled:
+            return
+        now = time.monotonic()
+        q = hits[request.client.host if request.client else "?"]
+        while q and q[0] <= now - per_seconds:
+            q.popleft()
+        if len(q) >= limit:
+            raise AppError(429, "RATE_LIMITED")
+        q.append(now)
+
+    return Depends(check)

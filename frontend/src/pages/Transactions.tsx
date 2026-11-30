@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { del, patch, post, type Account, type Category, type Page, type Transaction, type TxType } from '../api'
+import { ApiError, del, download, patch, post, type Account, type Category, type Page, type Transaction, type TxType } from '../api'
 import { useApp, useFetch } from '../state'
 import { ConfirmButton, Empty, Field, Form, Loadable, Modal, str } from '../ui'
 import { monthRange, today } from './util'
@@ -13,6 +13,19 @@ export default function Transactions() {
   const range = monthRange(month)
   const [filters, setFilters] = useState({ q: '', type: '', from: range.from, to: range.to, page: 1 })
   const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
+  const [exporting, setExporting] = useState(false)
+  const [exportErr, setExportErr] = useState<string | null>(null)
+  async function exportCsv() {
+    setExporting(true)
+    setExportErr(null)
+    try {
+      await download(`${w}/exports`, { date_from: filters.from || null, date_to: filters.to || null }, 'pennywise-transactions.csv')
+    } catch (e) {
+      setExportErr(e instanceof ApiError ? e.message : t('common.error'))
+    } finally {
+      setExporting(false)
+    }
+  }
   const qs = new URLSearchParams({ limit: String(LIMIT), page: String(filters.page) })
   if (filters.q) qs.set('q', filters.q)
   if (filters.type) qs.set('transaction_type', filters.type)
@@ -32,8 +45,12 @@ export default function Transactions() {
           <div className="pixel-label" aria-hidden>{t('nav.transactions.game')}</div>
           <h1>{t('tx.title')}</h1>
         </div>
-        {canWrite && <button className="primary" onClick={() => setEditing('new')} disabled={!accounts.data?.length}>+ {t('tx.add')}</button>}
+        <div className="row">
+          <button onClick={exportCsv} disabled={exporting} title={t('tx.exportHint')}>⇩ {t('tx.export')}</button>
+          {canWrite && <button className="primary" onClick={() => setEditing('new')} disabled={!accounts.data?.length}>+ {t('tx.add')}</button>}
+        </div>
       </div>
+      {exportErr && <div className="field-error" role="alert">{exportErr}</div>}
       {accounts.data && !accounts.data.length && <div className="notice"><Link to="/settings">{t('tx.needAccount')}</Link></div>}
 
       <div className="row" role="search">

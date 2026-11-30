@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Request
 from sqlalchemy import select
 
-from app.deps import DB, Admin, CurrentUser, Owner, Viewer, audit
+from app.deps import DB, Admin, CurrentUser, Owner, Viewer, audit, rate_limit
 from app.errors import AppError
 from app.models import User, Workspace, WorkspaceMember
 from app.schemas import InviteIn, MemberOut, MemberPatch, WorkspaceIn, WorkspaceOut, WorkspacePatch
@@ -85,7 +85,8 @@ def members(ctx: Viewer):
     ]
 
 
-@router.post("/{workspace_id}/invitations", response_model=MemberOut, status_code=201)
+@router.post("/{workspace_id}/invitations", response_model=MemberOut, status_code=201,
+             dependencies=[rate_limit(20, 600)])
 def invite(body: InviteIn, ctx: Admin, request: Request):
     if ctx.workspace.workspace_type == "personal":
         raise AppError(409, "PERSONAL_WORKSPACE")

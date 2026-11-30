@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 14
     cors_origins: list[str] = ["http://localhost:5173"]
+    rate_limit_enabled: bool = True
 
 
 settings = Settings()

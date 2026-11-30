@@ -4,6 +4,7 @@ os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://localhost/pennywise_test"
 )
 os.environ.setdefault("JWT_SECRET", "test-secret-not-for-production-use-0123456789")
+os.environ["RATE_LIMIT_ENABLED"] = "false"  # many registrations per test run; tested explicitly
 
 import pytest
 from fastapi.testclient import TestClient

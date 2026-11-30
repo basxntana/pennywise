@@ -253,5 +253,7 @@
  "beh.byWeekday": "Pengeluaran per hari",
  "beh.summary": "Pengeluaran terbesar jatuh pada hari {day} ({pct}% dari total).",
  "beh.empty": "Belum ada pengeluaran pada periode ini.",
- "beh.note": "Ringkasan deskriptif dari data Anda, bukan penjelasan sebab-akibat."
+ "beh.note": "Ringkasan deskriptif dari data Anda, bukan penjelasan sebab-akibat.",
+ "tx.export": "Export CSV",
+ "tx.exportHint": "Mengunduh semua transaksi pada rentang tanggal yang dipilih (filter pencarian dan jenis tidak ikut)."
 }

@@ -61,7 +61,7 @@ function refresh(): Promise<boolean> {
   return refreshing
 }
 
-export async function api<T = unknown>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+async function request(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<Response> {
   let r = await raw(method, path, body, headers)
   if (r.status === 401 && !path.startsWith('/auth/') && (await refresh())) r = await raw(method, path, body, headers)
   if (r.status === 401 && !path.startsWith('/auth/')) {
@@ -72,7 +72,22 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
     const e = (await r.json().catch(() => null))?.error
     throw new ApiError(r.status, e?.code ?? 'NETWORK', e?.message ?? r.statusText, e?.fields)
   }
+  return r
+}
+
+export async function api<T = unknown>(method: string, path: string, body?: unknown, headers?: Record<string, string>): Promise<T> {
+  const r = await request(method, path, body, headers)
   return (r.status === 204 ? null : await r.json()) as T
+}
+
+/** POSTs and saves the response as a file (the server names it via Content-Disposition). */
+export async function download(path: string, body: unknown, fallbackName: string) {
+  const r = await request('POST', path, body)
+  const name = /filename="([^"]+)"/.exec(r.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName
+  const url = URL.createObjectURL(await r.blob())
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  a.click()
+  URL.revokeObjectURL(url)
 }
 
 export const get = <T,>(p: string) => api<T>('GET', p)

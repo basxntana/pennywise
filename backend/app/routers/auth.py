@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 from sqlalchemy import select
 
-from app.deps import DB, CurrentUser, audit, user_from_token
+from app.deps import DB, CurrentUser, audit, rate_limit, user_from_token
 from app.errors import AppError
 from app.models import User
 from app.schemas import LoginIn, RefreshIn, RegisterIn, TokenOut, UserOut, UserPatch
@@ -18,7 +18,8 @@ def _tokens(user: User) -> TokenOut:
     )
 
 
-@router.post("/auth/register", response_model=TokenOut, status_code=201)
+@router.post("/auth/register", response_model=TokenOut, status_code=201,
+             dependencies=[rate_limit(5, 600)])
 def register(body: RegisterIn, db: DB, request: Request):
     if db.scalar(select(User.id).where(User.email == body.email)):
         raise AppError(409, "EMAIL_TAKEN")
@@ -39,7 +40,7 @@ def register(body: RegisterIn, db: DB, request: Request):
     return _tokens(user)
 
 
-@router.post("/auth/login", response_model=TokenOut)
+@router.post("/auth/login", response_model=TokenOut, dependencies=[rate_limit(10, 60)])
 def login(body: LoginIn, db: DB, request: Request):
     user = db.scalar(select(User).where(User.email == body.email.lower()))
     if not verify_password(body.password, user.password_hash if user else None) or not (
@@ -53,7 +54,7 @@ def login(body: LoginIn, db: DB, request: Request):
     return _tokens(user)
 
 
-@router.post("/auth/refresh", response_model=TokenOut)
+@router.post("/auth/refresh", response_model=TokenOut, dependencies=[rate_limit(30, 60)])
 def refresh(body: RefreshIn, db: DB):
     return _tokens(user_from_token(db, body.refresh_token, "refresh"))
 

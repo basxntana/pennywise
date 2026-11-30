@@ -253,5 +253,7 @@
  "beh.byWeekday": "Spending by weekday",
  "beh.summary": "Most spending falls on {day} ({pct}% of the total).",
  "beh.empty": "No spending in this period yet.",
- "beh.note": "A descriptive summary of your data, not an explanation of causes."
+ "beh.note": "A descriptive summary of your data, not an explanation of causes.",
+ "tx.export": "Export CSV",
+ "tx.exportHint": "Downloads all transactions in the selected date range (search and type filters are not applied)."
 }
