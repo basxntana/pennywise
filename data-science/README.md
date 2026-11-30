@@ -19,6 +19,7 @@ uv run python -m ipykernel install --sys-prefix --name pennywise-ml  # once, for
 | `anomaly.py` | Robust z-score per category (served) and an Isolation Forest experiment |
 | `profiling.py` | Data-quality counts: missing, duplicates, outliers, category/type consistency |
 | `segmentation.py` | K-Means spending segments with silhouette and bootstrap stability (research only) |
+| `research.py` | Per-workspace behavioral measures, sign-flip/Spearman permutation tests, Holm correction, household aggregation checks |
 
 Notebooks: [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb) — EDA of the synthetic population.
 
