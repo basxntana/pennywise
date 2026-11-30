@@ -7,140 +7,140 @@
 ## 1. Project Setup and Governance
 
 - [ ] Create GitHub repository and branch protection.
-- [ ] Add README, license decision, contribution notes, and `.gitignore`.
+- [x] Add README, license decision, contribution notes, and `.gitignore`.
 - [ ] Add issue templates and milestone labels.
-- [ ] Define code formatting, linting, and type-checking.
-- [ ] Configure environment variables and `.env.example`.
-- [ ] Add Docker Compose for local frontend, backend, and PostgreSQL.
-- [ ] Establish database migration workflow.
+- [x] Define code formatting, linting, and type-checking.
+- [x] Configure environment variables and `.env.example`.
+- [ ] Add Docker Compose for local frontend, backend, and PostgreSQL. (written; not yet run, Docker not installed)
+- [x] Establish database migration workflow.
 
 ## 2. Product and UX Foundation — Weeks 1–2
 
-- [ ] Finalize MVP scope and acceptance criteria.
-- [ ] Define personal and household workspace journeys.
-- [ ] Define roles and permission matrix.
-- [ ] Create bilingual terminology glossary.
-- [ ] Design responsive navigation and dashboard wireframes.
-- [ ] Design transaction form and import wizard.
-- [ ] Design empty, loading, error, and insufficient-data states.
-- [ ] Review accessibility and mobile layouts.
+- [x] Finalize MVP scope and acceptance criteria.
+- [x] Define personal and household workspace journeys.
+- [x] Define roles and permission matrix.
+- [ ] Create bilingual terminology glossary. (terms live in the i18n dictionaries; no separate glossary)
+- [ ] Design responsive navigation and dashboard wireframes. (built directly from UI_UX.md; no separate wireframes)
+- [x] Design transaction form and import wizard.
+- [x] Design empty, loading, error, and insufficient-data states.
+- [x] Review accessibility and mobile layouts.
 
 ## 3. Backend Foundation — Weeks 2–4
 
-- [ ] Initialize FastAPI application.
-- [ ] Configure SQLAlchemy and Alembic.
-- [ ] Create PostgreSQL development database.
-- [ ] Implement user registration and authentication.
-- [ ] Implement user preferences and language setting.
-- [ ] Implement workspace creation and listing.
-- [ ] Implement membership and role authorization.
-- [ ] Add request validation and consistent error responses.
-- [ ] Add structured logging with sensitive-field redaction.
-- [ ] Add unit and integration test setup.
+- [x] Initialize FastAPI application.
+- [x] Configure SQLAlchemy and Alembic.
+- [x] Create PostgreSQL development database.
+- [x] Implement user registration and authentication.
+- [x] Implement user preferences and language setting.
+- [x] Implement workspace creation and listing.
+- [x] Implement membership and role authorization.
+- [x] Add request validation and consistent error responses.
+- [x] Add structured logging with sensitive-field redaction. (request logs carry no bodies, tokens or query strings)
+- [x] Add unit and integration test setup.
 
 ## 4. Core Financial Features — Weeks 4–6
 
-- [ ] Implement account CRUD.
-- [ ] Implement default and custom categories.
-- [ ] Implement transaction CRUD.
-- [ ] Implement transfer representation and validation.
-- [ ] Implement transaction filtering, search, and pagination.
-- [ ] Implement budget CRUD.
-- [ ] Implement savings goals and explicit contributions.
-- [ ] Document financial calculation rules.
-- [ ] Add tests for totals, refunds, transfers, and date boundaries.
+- [x] Implement account CRUD.
+- [x] Implement default and custom categories.
+- [x] Implement transaction CRUD.
+- [x] Implement transfer representation and validation.
+- [x] Implement transaction filtering, search, and pagination.
+- [x] Implement budget CRUD.
+- [x] Implement savings goals and explicit contributions.
+- [x] Document financial calculation rules.
+- [x] Add tests for totals, refunds, transfers, and date boundaries.
 
 ## 5. CSV/XLSX Import — Weeks 5–7
 
-- [ ] Define supported CSV encodings and delimiters.
-- [ ] Implement XLSX sheet selection and parsing.
-- [ ] Add file size, row count, and format limits.
-- [ ] Implement column mapping UI/API.
-- [ ] Implement date and decimal normalization.
-- [ ] Implement row-level validation and error codes.
-- [ ] Implement duplicate fingerprint generation.
-- [ ] Implement preview and explicit commit.
-- [ ] Add idempotency protection to import commit.
-- [ ] Add temporary-file cleanup.
-- [ ] Test malformed, oversized, duplicate, and formula-injection cases.
+- [x] Define supported CSV encodings and delimiters.
+- [x] Implement XLSX sheet selection and parsing.
+- [x] Add file size, row count, and format limits.
+- [x] Implement column mapping UI/API.
+- [x] Implement date and decimal normalization.
+- [x] Implement row-level validation and error codes.
+- [x] Implement duplicate fingerprint generation.
+- [x] Implement preview and explicit commit.
+- [x] Add idempotency protection to import commit.
+- [x] Add temporary-file cleanup.
+- [x] Test malformed, oversized, duplicate, and formula-injection cases.
 
 ## 6. Frontend and Localization — Weeks 3–7
 
-- [ ] Initialize React and TypeScript application.
-- [ ] Configure routing and API client.
-- [ ] Implement registration/login screens.
-- [ ] Implement workspace switcher.
-- [ ] Implement account and category screens.
-- [ ] Implement transaction list and form.
-- [ ] Implement CSV/XLSX import wizard.
-- [ ] Implement budget and savings-goal screens.
-- [ ] Implement Indonesian and English dictionaries.
-- [ ] Implement responsive states and accessible controls.
+- [x] Initialize React and TypeScript application.
+- [x] Configure routing and API client.
+- [x] Implement registration/login screens.
+- [x] Implement workspace switcher.
+- [x] Implement account and category screens.
+- [x] Implement transaction list and form.
+- [x] Implement CSV/XLSX import wizard.
+- [x] Implement budget and savings-goal screens.
+- [x] Implement Indonesian and English dictionaries.
+- [x] Implement responsive states and accessible controls.
 
 ## 7. Analytics — Weeks 7–8
 
-- [ ] Implement income, expense, and net cash-flow aggregations.
-- [ ] Implement savings-rate definition and edge cases.
-- [ ] Implement category distribution.
-- [ ] Implement budget utilization.
-- [ ] Implement month-over-month comparisons.
-- [ ] Implement trend and time-series endpoints.
-- [ ] Build dashboard charts and filters.
-- [ ] Validate dashboard outputs against SQL fixtures.
-- [ ] Add data coverage and empty-state messaging.
+- [x] Implement income, expense, and net cash-flow aggregations.
+- [x] Implement savings-rate definition and edge cases.
+- [x] Implement category distribution.
+- [x] Implement budget utilization.
+- [x] Implement month-over-month comparisons.
+- [x] Implement trend and time-series endpoints.
+- [x] Build dashboard charts and filters.
+- [x] Validate dashboard outputs against SQL fixtures.
+- [x] Add data coverage and empty-state messaging.
 
 ## 8. Data Science Foundations — Weeks 8–10
 
-- [ ] Define synthetic user/workspace scenarios.
-- [ ] Build synthetic transaction generator.
-- [ ] Create data dictionary and feature specifications.
-- [ ] Create EDA notebook.
-- [ ] Profile missingness, duplicates, outliers, and category consistency.
-- [ ] Build reusable preprocessing modules.
-- [ ] Create time-based dataset split utilities.
-- [ ] Establish reproducible experiment configuration.
+- [x] Define synthetic user/workspace scenarios.
+- [x] Build synthetic transaction generator.
+- [x] Create data dictionary and feature specifications.
+- [x] Create EDA notebook.
+- [x] Profile missingness, duplicates, outliers, and category consistency.
+- [x] Build reusable preprocessing modules.
+- [x] Create time-based dataset split utilities.
+- [x] Establish reproducible experiment configuration.
 
 ## 9. Advanced ML — Weeks 10–12
 
-- [ ] Build naive expense forecasting baseline.
-- [ ] Evaluate moving-average and regression baselines.
-- [ ] Evaluate Random Forest/XGBoost candidates.
-- [ ] Implement rolling-origin backtesting.
-- [ ] Implement Isolation Forest anomaly experiment.
-- [ ] Implement statistical anomaly baseline.
-- [ ] Implement K-Means segmentation experiment.
-- [ ] Evaluate cluster stability and interpretability.
-- [ ] Persist model metadata and metrics.
-- [ ] Add model eligibility/data-sufficiency checks.
-- [ ] Integrate inference through backend service interfaces.
+- [x] Build naive expense forecasting baseline.
+- [x] Evaluate moving-average and regression baselines.
+- [x] Evaluate Random Forest/XGBoost candidates.
+- [x] Implement rolling-origin backtesting.
+- [x] Implement Isolation Forest anomaly experiment.
+- [x] Implement statistical anomaly baseline.
+- [x] Implement K-Means segmentation experiment.
+- [x] Evaluate cluster stability and interpretability.
+- [x] Persist model metadata and metrics.
+- [x] Add model eligibility/data-sufficiency checks.
+- [x] Integrate inference through backend service interfaces.
 
 ## 10. Insights and Research — Weeks 12–14
 
-- [ ] Implement explainable rule-based insights.
-- [ ] Implement budget and savings recommendations.
-- [ ] Add user feedback for insight usefulness.
+- [x] Implement explainable rule-based insights.
+- [x] Implement budget and savings recommendations.
+- [x] Add user feedback for insight usefulness.
 - [ ] Define behavioral research questions and hypotheses.
-- [ ] Analyze spending timing and frequency.
-- [ ] Analyze income regularity and saving patterns.
+- [ ] Analyze spending timing and frequency. (exploratory pass in the EDA notebook)
+- [ ] Analyze income regularity and saving patterns. (exploratory pass in the EDA notebook)
 - [ ] Compare individual and household aggregates carefully.
-- [ ] Document confounders and limitations.
-- [ ] Produce model comparison and research report.
-- [ ] Avoid causal claims without an appropriate study design.
+- [ ] Document confounders and limitations. (partly: notebook and experiment report)
+- [ ] Produce model comparison and research report. (model comparison done; research report pending)
+- [x] Avoid causal claims without an appropriate study design. (applied in notebook and report wording)
 
 ## 11. Security, Quality, and Deployment — Weeks 14–16
 
-- [ ] Complete workspace-isolation test suite.
-- [ ] Review role permissions and invitation flows.
-- [ ] Review upload and export security.
-- [ ] Add rate limits and secure headers.
-- [ ] Add dependency and container vulnerability checks.
+- [x] Complete workspace-isolation test suite.
+- [x] Review role permissions and invitation flows.
+- [x] Review upload and export security.
+- [x] Add rate limits and secure headers.
+- [ ] Add dependency and container vulnerability checks. (dependencies done: ops/audit_deps.sh; container images pending)
 - [ ] Configure production secrets securely.
-- [ ] Configure database backup and test restore.
-- [ ] Add end-to-end tests for key user journeys.
-- [ ] Add Docker production configuration.
+- [x] Configure database backup and test restore.
+- [x] Add end-to-end tests for key user journeys.
+- [ ] Add Docker production configuration. (written; not yet run)
 - [ ] Deploy frontend and backend.
 - [ ] Configure HTTPS and allowed origins.
-- [ ] Write deployment and operations documentation.
+- [ ] Write deployment and operations documentation. (operations done: OPERATIONS.md; deployment pending)
 - [ ] Record demo walkthrough and portfolio screenshots.
 
 ## 12. Acceptance Criteria

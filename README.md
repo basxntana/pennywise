@@ -69,4 +69,16 @@ nginx serves the built frontend and proxies `/api` to the backend, which has no 
 port; it overwrites `X-Forwarded-For` so per-IP rate limits cannot be spoofed. Migrations run
 when the backend starts. Terminate TLS in front of port 8080 for any real deployment.
 
+## Contributing
+
+Before opening a pull request: `uv run ruff check` and `uv run pytest` in `backend/` and
+`data-science/`, `npx tsc -b && npx oxlint src && npm run e2e` in `frontend/`, and
+`ops/audit_deps.sh`. Never commit `.env`, backups or real transaction data; use the synthetic
+generator (`scripts.seed_demo`) for demos. Progress is tracked in
+[`Documentation/TASKS.md`](Documentation/TASKS.md).
+
+## License
+
+[MIT](LICENSE)
+
 [uv]: https://docs.astral.sh/uv/
