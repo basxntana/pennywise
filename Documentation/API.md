@@ -36,6 +36,20 @@ Example error:
 | POST | `/auth/refresh` | Refresh credentials |
 | GET | `/users/me` | Current profile |
 | PATCH | `/users/me` | Update profile/preferences |
+| DELETE | `/users/me` | Delete account (body `{"password"}`) |
+
+Implementation notes:
+
+- Register, login and refresh return `{"access_token"}` in the body and set the refresh token
+  as cookie `pw_refresh` (`HttpOnly`, `SameSite=Strict`, `Path=/api/v1/auth`, `Secure` unless
+  `COOKIE_SECURE=false`). The client keeps the access token in memory only.
+- `refresh` and `logout` are authenticated by that cookie and require the header
+  `X-Requested-With` (CSRF guard); without it they return `403 CSRF_REJECTED`. `logout`
+  revokes every session of the user and always clears the cookie.
+- `DELETE /users/me` re-checks the password (`403 WRONG_PASSWORD`). Workspaces where the user
+  is the only member are deleted with their data; shared-workspace memberships are removed and
+  the user row is anonymized (email, name and password removed) so shared records keep a valid
+  author. Owning a workspace that still has other members returns `409 OWNS_SHARED_WORKSPACE`.
 
 ## 3. Workspaces and Members
 

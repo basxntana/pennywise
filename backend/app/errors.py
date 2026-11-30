@@ -5,6 +5,18 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 MESSAGES: dict[str, dict[str, str]] = {
+    "CSRF_REJECTED": {
+        "en": "The request was rejected. Please reload the page.",
+        "id": "Permintaan ditolak. Silakan muat ulang halaman.",
+    },
+    "WRONG_PASSWORD": {
+        "en": "The password is incorrect.",
+        "id": "Kata sandi salah.",
+    },
+    "OWNS_SHARED_WORKSPACE": {
+        "en": "You own a workspace that has other members. Remove them or delete it first.",
+        "id": "Anda pemilik ruang kerja yang masih punya anggota lain. Keluarkan mereka atau hapus ruang kerjanya dulu.",
+    },
     "INVALID_CREDENTIALS": {
         "en": "Email or password is incorrect.",
         "id": "Email atau kata sandi salah.",

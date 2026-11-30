@@ -1,10 +1,9 @@
 // Thin fetch wrapper: bearer auth, one silent refresh on 401, typed error codes.
-// shortcut: tokens live in sessionStorage (cleared when the tab closes); move the refresh
-// token to an HttpOnly cookie with CSRF protection before production (SECURITY.md section 3).
+// The short-lived access token is kept in memory only; the refresh token is an HttpOnly
+// cookie scoped to /api/v1/auth that JavaScript never sees (SECURITY.md section 3).
 
-const KEY = 'pw.tokens'
-
-type Tokens = { access_token: string; refresh_token: string }
+// Sent on cookie-authenticated auth calls; the API rejects them without it (CSRF).
+const CSRF = { 'X-Requested-With': 'pennywise' }
 
 export class ApiError extends Error {
   status: number
@@ -18,10 +17,8 @@ export class ApiError extends Error {
   }
 }
 
-export const tokens = {
-  get: (): Tokens | null => JSON.parse(sessionStorage.getItem(KEY) ?? 'null'),
-  set: (t: Tokens | null) => (t ? sessionStorage.setItem(KEY, JSON.stringify(t)) : sessionStorage.removeItem(KEY)),
-}
+let accessToken: string | null = null
+export const setAccessToken = (t: string | null) => (accessToken = t)
 
 let lang = 'id'
 export const setApiLang = (l: string) => (lang = l)
@@ -29,14 +26,14 @@ let onUnauthenticated = () => {}
 export const setOnUnauthenticated = (fn: () => void) => (onUnauthenticated = fn)
 
 async function raw(method: string, path: string, body?: unknown, extra?: Record<string, string>): Promise<Response> {
-  const t = tokens.get()
   const form = body instanceof FormData // multipart: the browser sets Content-Type with the boundary
   return fetch(`/api/v1${path}`, {
     method,
     headers: {
       ...(form ? {} : { 'Content-Type': 'application/json' }),
       'Accept-Language': lang,
-      ...(t ? { Authorization: `Bearer ${t.access_token}` } : {}),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...(path.startsWith('/auth/') ? CSRF : {}),
       ...extra,
     },
     body: body === undefined ? undefined : form ? body : JSON.stringify(body),
@@ -44,19 +41,15 @@ async function raw(method: string, path: string, body?: unknown, extra?: Record<
 }
 
 let refreshing: Promise<boolean> | null = null
-function refresh(): Promise<boolean> {
-  const t = tokens.get()
-  if (!t) return Promise.resolve(false)
+/** Get a new access token from the refresh cookie (also restores a session on page load). */
+export function refresh(): Promise<boolean> {
   // Concurrent 401s share one refresh request.
-  refreshing ??= fetch('/api/v1/auth/refresh', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh_token: t.refresh_token }),
-  })
+  refreshing ??= fetch('/api/v1/auth/refresh', { method: 'POST', headers: CSRF })
     .then(async (r) => {
-      tokens.set(r.ok ? await r.json() : null)
+      accessToken = r.ok ? (await r.json()).access_token : null
       return r.ok
     })
+    .catch(() => false)
     .finally(() => (refreshing = null))
   return refreshing
 }
@@ -65,7 +58,7 @@ async function request(method: string, path: string, body?: unknown, headers?: R
   let r = await raw(method, path, body, headers)
   if (r.status === 401 && !path.startsWith('/auth/') && (await refresh())) r = await raw(method, path, body, headers)
   if (r.status === 401 && !path.startsWith('/auth/')) {
-    tokens.set(null)
+    accessToken = null
     onUnauthenticated()
   }
   if (!r.ok) {

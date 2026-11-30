@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     refresh_token_days: int = 14
     cors_origins: list[str] = ["http://localhost:5173"]
     rate_limit_enabled: bool = True
+    # Refresh cookie is Secure by default; set false only for plain-HTTP hosts other than localhost.
+    cookie_secure: bool = True
 
 
 settings = Settings()

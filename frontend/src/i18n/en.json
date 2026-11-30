@@ -328,5 +328,10 @@
  "insight.suggest_budget.title": "Consider a budget for {category}",
  "insight.suggest_budget.body": "{category} averaged {avg_3m} per month over the last 3 months ({share_pct}% of spending) and has no budget. A starting point: {suggested}.",
  "insight.suggest_budget.why": "The largest category without a limit moves the total most. The suggestion is the average rounded up, not an ideal target.",
- "insight.suggest_budget.action": "Create budget"
+ "insight.suggest_budget.action": "Create budget",
+ "acct.title": "Your account",
+ "acct.sub": "Delete your account and data.",
+ "acct.delete": "Delete account",
+ "acct.warning": "Workspaces where you are the only member are deleted with all their transactions. You leave shared workspaces; records you created there stay, without your name or email. This cannot be undone. Export a CSV first if you need one.",
+ "acct.password": "Enter your password to confirm"
 }

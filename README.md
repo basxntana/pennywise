@@ -7,14 +7,17 @@ Specs live in [`Documentation/`](Documentation/).
 
 | Area | What exists |
 |---|---|
-| **Backend** (`backend/`, FastAPI, SQLAlchemy, Alembic, PostgreSQL) | Auth (Argon2id, JWT, rate limits), personal/household workspaces with roles and invitations, accounts, categories, transactions (incl. transfers), budgets, savings goals, analytics (summary, trends, categories, budgets, savings, behavior, data coverage), CSV/XLSX import (map → preview → idempotent commit), CSV export, ML endpoints, rule-based insights, audit events, localized error codes |
+| **Backend** (`backend/`, FastAPI, SQLAlchemy, Alembic, PostgreSQL) | Auth (Argon2id, JWT access token in memory + HttpOnly refresh cookie with CSRF guard, rate limits, account deletion), personal/household workspaces with roles and invitations, accounts, categories, transactions (incl. transfers), budgets, savings goals, analytics (summary, trends, categories, budgets, savings, behavior, data coverage), CSV/XLSX import (map → preview → idempotent commit), CSV export, ML endpoints, rule-based insights, audit events, localized error codes |
 | **Frontend** (`frontend/`, React, TypeScript, Vite) | Dashboard, transactions, budgets, goals, insights (notes, forecast, unusual expenses), import wizard, settings; Indonesian/English; responsive with a mobile "More" menu |
 | **Data science** (`data-science/`, package `pennywise-ml`) | Synthetic workspaces, data-quality profiling, next-month expense forecast (MA-3, chosen by rolling-origin backtest), per-category robust-z anomaly detection, K-Means segmentation (research only), explainable insight rules, [EDA notebook](data-science/notebooks/01_eda.ipynb) and [model comparison report](data-science/experiments/results/report.md) |
-| **Tests** | 87 backend (incl. workspace isolation for every route, dashboard-vs-SQL reconciliation), 12 data-science, 3 Playwright end-to-end journeys |
+| **Tests** | 89 backend (incl. workspace isolation for every route, dashboard-vs-SQL reconciliation), 12 data-science, 4 Playwright end-to-end journeys |
 
 Not yet (see `Documentation/TASKS.md` section 11): deployment, HTTPS setup, backups and
-restore drill, dependency/container scanning, refresh token in an HttpOnly cookie,
-account deletion, demo screenshots.
+restore drill, dependency/container scanning, demo screenshots.
+
+The refresh cookie is `Secure`: browsers accept it on `https://` and on `http://localhost`
+(Chrome, Firefox). On any other plain-HTTP host, set `COOKIE_SECURE=false` for local testing
+only.
 
 ## Financial rules (as implemented)
 

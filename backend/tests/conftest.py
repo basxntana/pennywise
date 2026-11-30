@@ -5,6 +5,7 @@ os.environ["DATABASE_URL"] = os.environ.get(
 )
 os.environ.setdefault("JWT_SECRET", "test-secret-not-for-production-use-0123456789")
 os.environ["RATE_LIMIT_ENABLED"] = "false"  # many registrations per test run; tested explicitly
+os.environ["COOKIE_SECURE"] = "false"  # TestClient talks plain HTTP
 
 import pytest
 from fastapi.testclient import TestClient

@@ -23,7 +23,7 @@ export default function Auth() {
           submitLabel={mode === 'login' ? t('auth.login') : t('auth.register')}
           onSubmit={async (f) => {
             const body = { email: str(f, 'email'), password: String(f.get('password')) }
-            const tokens = await post<{ access_token: string; refresh_token: string }>(
+            const tokens = await post<{ access_token: string }>(
               `/auth/${mode}`,
               mode === 'login' ? body : { ...body, display_name: str(f, 'name'), preferred_language: lang },
             )

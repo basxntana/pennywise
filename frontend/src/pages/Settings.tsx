@@ -1,6 +1,6 @@
 // Workspace settings: accounts, categories, members, invitations, new workspace.
 import { useState } from 'react'
-import { del, patch, post, type Account, type Category, type Member, type Workspace } from '../api'
+import { api, del, patch, post, type Account, type Category, type Member, type Workspace } from '../api'
 import { useApp, useFetch } from '../state'
 import { ConfirmButton, Field, Form, Loadable, Modal, Panel, str } from '../ui'
 
@@ -34,6 +34,7 @@ export default function Settings() {
       <div className="page">
         <button className="primary" onClick={() => setNewWs(true)}>+ {t('set.newWorkspace')}</button>
         {newWsModal}
+        <DeleteAccount />
       </div>
     )
 
@@ -76,7 +77,32 @@ export default function Settings() {
       )}
 
       {newWsModal}
+      <DeleteAccount />
     </div>
+  )
+}
+
+/** Account deletion asks for the password again (SECURITY.md section 8). */
+function DeleteAccount() {
+  const { t, setSession } = useApp()
+  const [open, setOpen] = useState(false)
+  return (
+    <Panel title={t('acct.title')} sub={t('acct.sub')}>
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <button className="danger" onClick={() => setOpen(true)}>{t('acct.delete')}</button>
+      </div>
+      <Modal open={open} title={t('acct.delete')} onClose={() => setOpen(false)}>
+        <Form danger submitLabel={t('acct.delete')} onCancel={() => setOpen(false)} onSubmit={async (f) => {
+          await api('DELETE', '/users/me', { password: String(f.get('password')) })
+          await setSession(null)
+        }}>
+          <p>{t('acct.warning')}</p>
+          <Field label={t('acct.password')}>
+            <input name="password" type="password" required maxLength={128} autoComplete="current-password" />
+          </Field>
+        </Form>
+      </Modal>
+    </Panel>
   )
 }
 

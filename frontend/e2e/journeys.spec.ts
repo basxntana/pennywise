@@ -36,7 +36,28 @@ test('register, add account and expense, see it on the dashboard, log out', asyn
   await page.goto('/')
   await expect(page.locator('.metric', { hasText: 'Pengeluaran' }).first()).toContainText('125.000')
 
+  // The session survives a reload via the HttpOnly refresh cookie...
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Status Keuangan' })).toBeVisible()
+  // ...and logout revokes it.
   await page.getByRole('button', { name: 'Keluar' }).click()
+  await expect(page.getByRole('button', { name: 'Masuk' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Masuk' })).toBeVisible()
+})
+
+test('delete account after confirming the password', async ({ page }) => {
+  await register(page)
+  await page.goto('/settings')
+  await page.getByRole('button', { name: 'Hapus akun' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Masukkan kata sandi untuk konfirmasi').fill('wrong-pass-1')
+  await dialog.getByRole('button', { name: 'Hapus akun' }).click()
+  await expect(dialog.getByRole('alert')).toHaveText('Kata sandi salah.')
+  await dialog.getByLabel('Masukkan kata sandi untuk konfirmasi').fill('e2e-pass-123')
+  await dialog.getByRole('button', { name: 'Hapus akun' }).click()
+  await expect(page.getByRole('button', { name: 'Masuk' })).toBeVisible()
+  await page.reload()
   await expect(page.getByRole('button', { name: 'Masuk' })).toBeVisible()
 })
 

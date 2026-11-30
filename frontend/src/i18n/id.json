@@ -328,5 +328,10 @@
  "insight.suggest_budget.title": "Pertimbangkan anggaran untuk {category}",
  "insight.suggest_budget.body": "{category} rata-rata {avg_3m} per bulan dalam 3 bulan terakhir ({share_pct}% dari pengeluaran) dan belum punya anggaran. Titik awal: {suggested}.",
  "insight.suggest_budget.why": "Kategori terbesar tanpa batas paling banyak memengaruhi total. Angka saran adalah rata-rata yang dibulatkan ke atas, bukan target ideal.",
- "insight.suggest_budget.action": "Buat anggaran"
+ "insight.suggest_budget.action": "Buat anggaran",
+ "acct.title": "Akun Anda",
+ "acct.sub": "Hapus akun dan data Anda.",
+ "acct.delete": "Hapus akun",
+ "acct.warning": "Workspace yang hanya berisi Anda akan dihapus beserta semua transaksinya. Anda akan dikeluarkan dari workspace bersama; catatan yang Anda buat di sana tetap ada tanpa nama atau email Anda. Tindakan ini tidak bisa dibatalkan. Ekspor CSV dulu jika perlu.",
+ "acct.password": "Masukkan kata sandi untuk konfirmasi"
 }

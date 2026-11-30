@@ -32,7 +32,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_methods=["*"],
-    allow_headers=["Authorization", "Content-Type", "Accept-Language", "Idempotency-Key"],
+    allow_headers=["Authorization", "Content-Type", "Accept-Language", "Idempotency-Key",
+                   "X-Requested-With"],
     expose_headers=["Content-Disposition", "X-Request-ID"],
 )
 

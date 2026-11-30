@@ -37,13 +37,8 @@ class LoginIn(BaseModel):
     password: str = Field(max_length=128)
 
 
-class RefreshIn(BaseModel):
-    refresh_token: str
-
-
 class TokenOut(BaseModel):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
 
 
@@ -327,3 +322,7 @@ class ImportCommitIn(BaseModel):
     confirm: Literal[True]
     # Possible duplicates are skipped unless the user explicitly includes them.
     include_duplicate_rows: list[int] = Field(default_factory=list, max_length=5000)
+
+
+class DeleteAccountIn(BaseModel):
+    password: str = Field(max_length=128)

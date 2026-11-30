@@ -1,6 +1,6 @@
 // App-wide state: language, signed-in user, workspaces, selected workspace and month.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { get, patch, post, setApiLang, setOnUnauthenticated, tokens, type User, type Workspace } from './api'
+import { get, patch, post, refresh, setAccessToken, setApiLang, setOnUnauthenticated, type User, type Workspace } from './api'
 import en from './i18n/en.json'
 import id from './i18n/id.json'
 import { today } from './pages/util'
@@ -15,7 +15,7 @@ type Ctx = {
   money: (v: string | number | null | undefined, currency?: string) => string
   date: (iso: string, opts?: Intl.DateTimeFormatOptions) => string
   user: User | null
-  setSession: (t: { access_token: string; refresh_token: string } | null) => Promise<void>
+  setSession: (t: { access_token: string } | null) => Promise<void>
   workspaces: Workspace[]
   workspace: Workspace | null
   selectWorkspace: (id: string) => void
@@ -47,8 +47,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const reloadWorkspaces = useCallback(async () => setWorkspaces(await get<Workspace[]>('/workspaces')), [])
 
-  const load = useCallback(async () => {
-    if (!tokens.get()) return setUser(null)
+  const load = useCallback(async (restore = false) => {
+    // On page load there is no access token in memory: restore it from the refresh cookie.
+    if (restore && !(await refresh())) return setUser(null)
     const me = await get<User>('/users/me')
     setUser(me)
     setLangState(me.preferred_language)
@@ -57,14 +58,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setOnUnauthenticated(() => setUser(null))
-    load().catch(() => setUser(null)).finally(() => setReady(true))
+    load(true).catch(() => setUser(null)).finally(() => setReady(true))
   }, [load])
 
   const setSession = useCallback(
-    async (t: { access_token: string; refresh_token: string } | null) => {
+    async (t: { access_token: string } | null) => {
       if (!t) await post('/auth/logout').catch(() => {})
-      tokens.set(t)
-      if (!t) setWorkspaces([])
+      setAccessToken(t?.access_token ?? null)
+      if (!t) {
+        setWorkspaces([])
+        return setUser(null)
+      }
       await load()
     },
     [load],
