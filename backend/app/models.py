@@ -333,3 +333,49 @@ class ImportRow(Base):
     warnings: Mapped[list] = mapped_column(JSONB, default=list)
     fingerprint: Mapped[str | None] = mapped_column(Text)
     duplicate_of: Mapped[str | None] = mapped_column(Text)  # "row:<n>" or "tx:<uuid>"
+
+
+class ModelRun(Base):
+    """One model execution for a workspace: what ran, on which window, and its output.
+    Kept as history so any shown prediction can be traced to a model version and time."""
+
+    __tablename__ = "model_runs"
+    __table_args__ = (
+        _in("task", "expense_forecast", "anomaly_scan"),
+        Index("ix_model_runs_ws_task_created", "workspace_id", "task", text("created_at DESC")),
+    )
+
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    task: Mapped[str] = mapped_column(Text)
+    model_name: Mapped[str | None] = mapped_column(Text)
+    model_version: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text)  # OK | INSUFFICIENT_HISTORY
+    as_of: Mapped[date] = mapped_column(Date)
+    result: Mapped[dict] = mapped_column(JSONB)  # metrics, window, value; never raw features
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = _created()
+
+
+class AnomalyFlag(Base):
+    """An expense flagged as unusually high for its category, awaiting user review."""
+
+    __tablename__ = "anomaly_flags"
+    __table_args__ = (
+        _in("review_status", "open", "confirmed", "dismissed"),
+        UniqueConstraint("transaction_id"),  # re-scans never duplicate or reopen a flag
+        Index("ix_anomaly_flags_ws_status", "workspace_id", "review_status"),
+    )
+
+    id: Mapped[uuid.UUID] = _pk()
+    workspace_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workspaces.id", ondelete="CASCADE"))
+    transaction_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("transactions.id", ondelete="CASCADE"))
+    score: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    typical_amount: Mapped[Decimal] = mapped_column(Money)
+    reference_count: Mapped[int]
+    model_version: Mapped[str] = mapped_column(Text)
+    review_status: Mapped[str] = mapped_column(Text, default="open")
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = _created()

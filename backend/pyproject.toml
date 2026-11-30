@@ -8,6 +8,7 @@ dependencies = [
     "email-validator>=2.4.0",
     "fastapi>=0.165.0",
     "openpyxl>=3.1.5",
+    "pennywise-ml",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",
@@ -15,6 +16,9 @@ dependencies = [
     "sqlalchemy>=2.1.9",
     "uvicorn[standard]>=0.55.0",
 ]
+
+[tool.uv.sources]
+pennywise-ml = { path = "../data-science", editable = true }
 
 [dependency-groups]
 dev = [

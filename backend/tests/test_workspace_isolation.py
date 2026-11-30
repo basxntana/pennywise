@@ -16,7 +16,7 @@ def alice_data(alice):
 @pytest.mark.parametrize("path", [
     "", "/accounts", "/categories", "/transactions", "/budgets", "/goals", "/members",
     "/analytics/summary", "/analytics/trends", "/analytics/categories", "/analytics/budgets",
-    "/analytics/behavior",
+    "/analytics/behavior", "/ml/forecast", "/ml/anomalies",
 ])
 def test_outsider_cannot_read(alice, bob, path):
     bob.get(alice.w(path), expect=403)

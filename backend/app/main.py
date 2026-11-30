@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.errors import AppError, app_error_handler, validation_handler
-from app.routers import analytics, auth, exports, imports, ledger, planning, workspaces
+from app.routers import analytics, auth, exports, imports, ledger, ml, planning, workspaces
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("pennywise")
@@ -51,7 +51,7 @@ async def request_context(request: Request, call_next):
     return response
 
 
-for r in (auth, workspaces, ledger, planning, analytics, imports, exports):
+for r in (auth, workspaces, ledger, planning, analytics, imports, exports, ml):
     app.include_router(r.router, prefix="/api/v1")
 
 

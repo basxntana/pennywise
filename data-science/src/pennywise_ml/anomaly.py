@@ -56,8 +56,12 @@ def detect_unusual_transactions(tx: pd.DataFrame, since: date,
 
     Only unusually HIGH amounts are flagged: an unusually small purchase is not a concern.
     """
-    s = robust_z_scores(tx, reference_days)
-    s = s[s["transaction_date"] >= pd.Timestamp(since)]
+    return flag(robust_z_scores(tx, reference_days), since)
+
+
+def flag(scored: pd.DataFrame, since: date) -> pd.DataFrame:
+    """Rows of `robust_z_scores` output dated on/after `since` that cross the threshold."""
+    s = scored[scored["transaction_date"] >= pd.Timestamp(since)]
     flagged = s[(s["score"] > THRESHOLD) & (s["amount"] >= MIN_RATIO * s["typical_amount"])]
     return flagged.assign(ratio=flagged["amount"] / flagged["typical_amount"])
 

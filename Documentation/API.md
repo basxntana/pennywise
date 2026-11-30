@@ -147,7 +147,8 @@ Every response should include period and currency metadata.
 | POST | `/workspaces/{id}/insights/{insight_id}/feedback` | Dismiss/mark useful |
 | GET | `/workspaces/{id}/ml/forecast` | Expense forecast |
 | POST | `/workspaces/{id}/ml/forecast/run` | Request forecast generation |
-| GET | `/workspaces/{id}/ml/anomalies` | List anomaly flags |
+| POST | `/workspaces/{id}/ml/anomalies/run` | Scan the last 90 days for unusual expenses |
+| GET | `/workspaces/{id}/ml/anomalies` | List anomaly flags (`?status=open\|confirmed\|dismissed`) |
 | POST | `/workspaces/{id}/ml/anomalies/{flag_id}/feedback` | Review flag |
 | GET | `/workspaces/{id}/ml/segments` | Spending segment result |
 
@@ -163,12 +164,18 @@ ML responses should include:
 
 Do not return a prediction when the history is insufficient; return a clear status such as `INSUFFICIENT_HISTORY`.
 
+Implemented (M4): forecasts and scans run synchronously and are stored in `model_runs`;
+`GET /ml/forecast` returns the latest run (`status: NOT_RUN` before the first one, `stale: true`
+once its target month has passed). `limitations` is a list of codes the client translates:
+`VALIDATED_ON_SYNTHETIC_DATA`, `INTERVAL_APPROXIMATE`, `SHORT_HISTORY`, `NOT_BETTER_THAN_NAIVE`.
+Model choice and evaluation: `data-science/experiments/results/report.md`. Segments are not
+implemented yet.
+
 ## 9. Export API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/workspaces/{id}/exports` | Request CSV export |
-| GET | `/workspaces/{id}/exports/{export_id}` | Export status/download metadata |
+| POST | `/workspaces/{id}/exports` | CSV of transactions (`date_from`/`date_to`), returned directly |
 
 Exports must be authorized and short-lived. Do not expose public permanent file URLs.
 
