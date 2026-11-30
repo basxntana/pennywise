@@ -7,3 +7,4 @@ node_modules/
 dist/
 data-science/data/raw/
 .DS_Store
+backups/
