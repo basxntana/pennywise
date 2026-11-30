@@ -155,3 +155,19 @@ export type Behavior = {
     status: 'OK' | 'INSUFFICIENT_HISTORY'; coefficient_of_variation_pct: string | null
   }
 }
+export type Metrics = { n: number; mae: number; rmse: number; smape_pct: number | null }
+export type Forecast = {
+  task: 'expense_forecast'; status: 'NOT_RUN' | 'INSUFFICIENT_HISTORY' | 'OK'
+  target_period?: string; months_used: number; min_months: number; history_window: [string, string] | null
+  model_name: string; model_version: string; generated_at: string; currency_code: string; stale: boolean
+  value: number; last_actual: number; interval: { level_pct: number; low: number; high: number }
+  backtest: { model: Metrics; naive_baseline: Metrics; beats_naive: boolean }
+  limitations: string[]
+}
+export type AnomalyFlag = {
+  id: string; transaction_id: string; transaction_date: string; amount: Money; description: string | null
+  category: { id: string; name: string; system_key: string | null } | null
+  score: string; typical_amount: Money; ratio: string; reference_count: number
+  model_version: string; review_status: 'open' | 'confirmed' | 'dismissed'; created_at: string
+}
+export type AnomalyList = { model_version: string; currency_code: string; items: AnomalyFlag[] }

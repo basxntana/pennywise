@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Navigate, NavLink, Route, Routes } from 'react-rou
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
 import Import from './pages/Import'
+import Insights from './pages/Insights'
 import { Budgets, Goals } from './pages/Planning'
 import Settings from './pages/Settings'
 import Transactions from './pages/Transactions'
@@ -11,6 +12,7 @@ import { Field, PixelArt } from './ui'
 const NAV = [
   { to: '/', key: 'dashboard', icon: '▣' },
   { to: '/transactions', key: 'transactions', icon: '≡' },
+  { to: '/insights', key: 'insights', icon: '✎' },
   { to: '/import', key: 'import', icon: '⇪' },
   { to: '/budgets', key: 'budgets', icon: '◈' },
   { to: '/goals', key: 'goals', icon: '★' },
@@ -62,6 +64,7 @@ function Shell() {
                 <Routes key={workspace.id}>
                   <Route path="/" element={<Dashboard />} />
                   <Route path="/transactions" element={<Transactions />} />
+                  <Route path="/insights" element={<Insights />} />
                   <Route path="/import" element={<Import />} />
                   <Route path="/budgets" element={<Budgets />} />
                   <Route path="/goals" element={<Goals />} />
