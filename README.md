@@ -3,24 +3,18 @@
 Bilingual (Bahasa Indonesia / English) personal & household finance app with an 8-bit retro UI.
 Specs live in [`Documentation/`](Documentation/).
 
-## Status: MVP core (milestones M1–M2)
+## Status: milestones M1–M5 done, M6 (production release) in progress
 
-Done:
-- **Backend** (`backend/`, FastAPI + SQLAlchemy + Alembic + PostgreSQL): register/login/refresh/logout
-  (Argon2id, JWT, logout revokes all sessions), profile & language, personal/household workspaces,
-  invitations and role checks (owner/admin/member/viewer), accounts with derived balances,
-  default + custom categories, transactions (income/expense/transfer) with search/filter/pagination,
-  monthly budgets, savings goals with explicit contributions, analytics (summary, trends,
-  category breakdown, budget utilization, savings), audit events, localized error codes,
-  request IDs, redacted request logs.
-- **Frontend** (`frontend/`, React + TypeScript + Vite): login/register, dashboard (status screen),
-  transactions, budgets, savings goals, workspace settings (accounts, categories, members,
-  invitations), workspace/month/language switchers, responsive layout with mobile bottom nav.
-- **Tests**: 31 backend tests, incl. cross-workspace isolation, roles, transfers, refunds,
-  date boundaries, undefined ratios.
+| Area | What exists |
+|---|---|
+| **Backend** (`backend/`, FastAPI, SQLAlchemy, Alembic, PostgreSQL) | Auth (Argon2id, JWT, rate limits), personal/household workspaces with roles and invitations, accounts, categories, transactions (incl. transfers), budgets, savings goals, analytics (summary, trends, categories, budgets, savings, behavior, data coverage), CSV/XLSX import (map → preview → idempotent commit), CSV export, ML endpoints, rule-based insights, audit events, localized error codes |
+| **Frontend** (`frontend/`, React, TypeScript, Vite) | Dashboard, transactions, budgets, goals, insights (notes, forecast, unusual expenses), import wizard, settings; Indonesian/English; responsive with a mobile "More" menu |
+| **Data science** (`data-science/`, package `pennywise-ml`) | Synthetic workspaces, data-quality profiling, next-month expense forecast (MA-3, chosen by rolling-origin backtest), per-category robust-z anomaly detection, K-Means segmentation (research only), explainable insight rules, [EDA notebook](data-science/notebooks/01_eda.ipynb) and [model comparison report](data-science/experiments/results/report.md) |
+| **Tests** | 87 backend (incl. workspace isolation for every route, dashboard-vs-SQL reconciliation), 12 data-science, 3 Playwright end-to-end journeys |
 
-Not yet (next milestones, see `Documentation/TASKS.md`): CSV/XLSX import (M3), insights,
-export & account deletion, rate limiting, Docker, data-science pipeline and ML (M4–M5), deployment (M6).
+Not yet (see `Documentation/TASKS.md` section 11): deployment, HTTPS setup, backups and
+restore drill, dependency/container scanning, refresh token in an HttpOnly cookie,
+account deletion, demo screenshots.
 
 ## Financial rules (as implemented)
 
@@ -33,7 +27,7 @@ export & account deletion, rate limiting, Docker, data-science pipeline and ML (
 - Trends return `null` (a gap) for periods with no transactions instead of inventing zeros.
 - MVP is single-currency per workspace (default IDR).
 
-## Run locally
+## Run locally (development)
 
 Requires Python 3.13 + [uv], Node 20+, PostgreSQL 15+.
 
@@ -42,14 +36,33 @@ createdb pennywise && createdb pennywise_test
 
 cd backend
 cp .env.example .env            # then set JWT_SECRET
-uv sync
+uv sync                         # also installs ../data-science (pennywise-ml) in editable mode
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload --port 8000   # API docs: http://localhost:8000/api/docs
 uv run pytest                   # uses pennywise_test (override with TEST_DATABASE_URL)
+uv run python -m scripts.seed_demo you@example.com  # optional: 14 months of synthetic history
 
 cd ../frontend
 npm install
 npm run dev                     # http://localhost:5173 (proxies /api to :8000)
+
+createdb pennywise_e2e && npx playwright install chromium   # once
+npm run e2e                     # starts its own API (:8001) and web (:5174) on pennywise_e2e
+
+cd ../data-science
+uv sync && uv run pytest
+uv run python experiments/run_experiments.py   # regenerates the model comparison report
 ```
+
+## Run with Docker (production-like)
+
+```bash
+cp .env.example .env            # set POSTGRES_PASSWORD (URL-safe) and JWT_SECRET
+docker compose up --build       # http://localhost:8080
+```
+
+nginx serves the built frontend and proxies `/api` to the backend, which has no published
+port; it overwrites `X-Forwarded-For` so per-IP rate limits cannot be spoofed. Migrations run
+when the backend starts. Terminate TLS in front of port 8080 for any real deployment.
 
 [uv]: https://docs.astral.sh/uv/

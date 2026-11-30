@@ -105,8 +105,9 @@ def audit(
 def rate_limit(limit: int, per_seconds: int):
     """Sliding-window limit per client IP for one route (SECURITY.md section 3).
 
-    shortcut: in-memory and per-process, keyed on the direct peer IP; move to Redis and read
-    the client IP from a trusted proxy header once there are several workers or a proxy.
+    The client IP is the peer address, or behind the Docker nginx proxy the X-Forwarded-For
+    value nginx sets (uvicorn --proxy-headers; see backend/Dockerfile and frontend/nginx.conf).
+    shortcut: in-memory and per-process; move to Redis once there are several workers.
     """
     hits: dict[str, deque[float]] = defaultdict(deque)
 

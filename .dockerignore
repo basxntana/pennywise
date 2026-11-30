@@ -1,0 +1,16 @@
+**/.env
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/dist
+**/test-results
+**/playwright-report
+.git
+Documentation
+data-science/notebooks
+data-science/experiments
+data-science/data
+data-science/tests
+backend/tests
